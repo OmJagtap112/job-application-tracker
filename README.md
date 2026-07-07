@@ -7,10 +7,9 @@ it's genuinely useful during a job search, not just a portfolio piece.
 
 ## Stack
 
-- **Backend:** Flask + PostgreSQL + Flask-JWT-Extended
+- **Backend:** Flask + SQLite (swappable for PostgreSQL) + Flask-JWT-Extended
 - **Frontend:** React (Vite) + React Router, no CSS framework — plain
   CSS kept intentionally simple so there's no build-tooling overhead
-- **Deployment:** Docker Compose (backend, frontend, Postgres)
 
 ## Why this is more than CRUD
 
@@ -29,7 +28,7 @@ The interesting part isn't "add/edit/delete an application" — it's:
    product analytics dashboard would show, just applied to your own
    job search.
 
-## Running it without Docker
+## Running it
 
 Requires Python 3.10+ and Node 18+. Uses SQLite by default, so there's
 no separate database server to install or configure.
@@ -42,7 +41,7 @@ python3 -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
-cp .env.example .env             # defaults are fine for local dev
+cp .env.example .env             # Windows: copy .env.example .env
 python init_db.py                # creates tracker.db (SQLite) with all tables
 
 python run.py                    # starts the API on http://localhost:5000
@@ -66,35 +65,6 @@ somewhere), set `DATABASE_URL` in `backend/.env` to a
 `postgresql://...` URI and use `flask db init/migrate/upgrade`
 (via Flask-Migrate) instead of `init_db.py`, so you get proper
 migration history.
-
-## Running it with Docker (alternative)
-
-If you'd rather not install Python/Node locally, or want it running
-as production-like as possible:
-
-```bash
-cp backend/.env.example backend/.env
-```
-
-Then uncomment the `DATABASE_URL=postgresql://...` line in
-`backend/.env` (it's commented out by default so the non-Docker path
-above uses SQLite instead).
-
-```bash
-docker compose up --build
-```
-
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:5000
-
-First-time DB setup (Docker uses Postgres, so it needs migrations
-rather than `init_db.py`):
-
-```bash
-docker compose exec backend flask db init
-docker compose exec backend flask db migrate -m "initial schema"
-docker compose exec backend flask db upgrade
-```
 
 ## Running backend tests
 
